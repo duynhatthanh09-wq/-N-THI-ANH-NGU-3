@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b27">
+  <title>Ôn thi tiếng Anh</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+      --bg: #111b27;
+      --surface: #192736;
+      --raised: #223448;
+      --line: #344a61;
+      --text: #f1f6fc;
+      --muted: #b8cadb;
+      --accent: #88e2ce;
+      --warm: #ffe0a3;
+      --bad: #ffadb9;
+      --good: #9aefbc;
+      --header: 170px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--text); background: var(--bg); }
+    button, select, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: 1; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .wrap { width: min(calc(100% - 36px), 930px); margin-inline: auto; }
+    .header { position: sticky; z-index: 3; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .header .wrap { padding-top: 15px; }
+    .title-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    h1 { margin: 0; font-size: clamp(23px, 6vw, 35px); letter-spacing: -.03em; line-height: 1.15; }
+    .coverage { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    .tabs { display: flex; overflow-x: auto; gap: 7px; padding: 11px 4px 9px; margin-inline: -4px; }
+    .control {
+      min-height: 40px; flex: 0 0 auto; white-space: nowrap; border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 10px; background: var(--raised); font-size: 14px; font-weight: 650;
+    }
+    .tab[aria-pressed="true"], .primary { background: var(--accent); border-color: var(--accent); color: #123024; }
+    .control:hover, .option:not(:disabled):hover { filter: brightness(1.13); }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 12px; border-top: 1px solid var(--line); padding: 6px 0 8px;
+    }
+    .counter { color: var(--muted); font-size: 14px; }
+    .tools, .actions, .answer-form, .result-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    }
+    .tools .control { min-height: 35px; padding-block: 3px; }
+    main { padding: 16px 0 32px; }
+    .intro { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; }
+    h2 { margin: 0; color: var(--accent); font-size: 22px; line-height: 1.3; }
+    .filter { max-width: 100%; padding: 5px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+    .notice, .guide { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+    .jump, .passage, .reference {
+      background: var(--surface); border: 1px solid var(--line); padding: 7px 10px;
+      border-radius: 8px; margin-bottom: 12px;
+    }
+    summary { cursor: pointer; font-weight: 650; font-size: 14px; }
+    .passage p { margin: 8px 0 3px; }
+    .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 9px 0 4px; }
+    .reference-card { padding: 9px; background: var(--raised); border-radius: 7px; }
+    .reference-card h3 { margin: 0; font-size: 15px; color: var(--accent); }
+    .reference-card p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+    .reference-card ul { margin: 5px 0 0; padding-left: 20px; font-size: 14px; }
+    .jump-group + .jump-group { border-top: 1px solid var(--line); margin-top: 7px; padding-top: 7px; }
+    .jump-group > p { margin: 6px 0 4px; color: var(--muted); font-size: 13px; }
+    .jump-button { min-height: 34px; padding: 3px 8px; }
+    .jump-button.checked { color: var(--good); border-color: #548c70; }
+    .jump-button.missed { color: var(--bad); border-color: #ab6577; }
+    #cards { display: grid; gap: 11px; }
+    .card, .result {
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); padding: 13px; scroll-margin-top: calc(var(--header) + 10px);
+    }
+    .card:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--muted); }
+    .number { color: var(--accent); font-weight: 750; font-size: 15px; }
+    .badge { color: var(--warm); background: #493a24; border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700; }
+    .badge.extra { background: #28464a; color: #b6eee2; }
+    .badge.provisional { background: #3b334b; color: #e2d3f9; }
+    .prompt { margin: 6px 0 9px; font-weight: 640; font-size: 17px; overflow-wrap: anywhere; }
+    .options { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .option {
+      display: flex; align-items: center; gap: 8px; min-height: 43px; background: var(--raised);
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .letter {
+      flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 5px;
+      color: var(--muted); background: var(--bg); font-weight: 720;
+    }
+    .option.hit { background: #203c33; border-color: #6ab893; }
+    .hit .letter { background: var(--good); color: #113020; }
+    .option.miss { background: #492d3b; border-color: #d389a0; }
+    .miss .letter { background: var(--bad); color: #44202b; }
+    .entry {
+      flex: 1 1 270px; min-width: 0; min-height: 42px; border-radius: 8px;
+      padding: 6px 9px; border: 1px solid var(--line); background: var(--bg);
+    }
+    .entry::placeholder { color: var(--muted); }
+    .feedback { margin: 8px 0 0; color: var(--accent); font-weight: 650; }
+    .feedback.pass { color: var(--good); }
+    .feedback.fail { color: var(--bad); }
+    .explanation, .model { margin: 4px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+    .model { color: var(--warm); }
+    .actions, .result { margin-top: 14px; }
+    .result h3, .result p { margin: 0 0 5px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 540px) {
+      .wrap { width: calc(100% - 20px); }
+      .header .wrap { padding-top: 11px; }
+      .coverage { display: none; }
+      .control { font-size: 13px; min-height: 36px; }
+      .tabs, .tools { gap: 5px; }
+      .tabs { flex-wrap: wrap; overflow: visible; }
+      .options { grid-template-columns: minmax(0, 1fr); }
+      .reference-grid { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 11px; }
+      .prompt { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <div class="title-row"><h1>Ôn thi tiếng Anh</h1><span class="coverage">21/11 · 28/11 · 05/12 · 12/12</span></div>
+      <nav class="tabs" id="tabs" aria-label="Các phần ôn thi"></nav>
+      <div class="toolbar">
+        <div class="counter" id="counter"></div>
+        <div class="tools">
+          <button type="button" class="control" id="shuffle">Trộn đề</button>
+          <button type="button" class="control" id="reset">Làm lại</button>
+          <button type="button" class="control" id="review" aria-pressed="false">Hiện đáp án</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h2 id="heading"></h2>
+      <label class="sr" for="filter">Chọn bộ câu hỏi</label>
+      <select id="filter" class="filter"></select>
+    </div>
+    <p id="intro" class="notice"></p>
+    <div id="guide"></div>
+    <details class="passage" id="passage" hidden><summary>Xem bài đọc Luke’s Travel Blog</summary><div id="passage-text" lang="en"></div></details>
+    <details class="reference" id="reference" hidden><summary>Công thức và ví dụ trên slide</summary><div class="reference-grid" id="reference-grid"></div></details>
+    <details class="jump" id="jump"><summary>Đến nhanh một câu</summary><div id="jump-list"></div></details>
+    <div id="cards"></div>
+    <div class="actions"><button type="button" id="score" class="control primary">Xem kết quả phần này</button></div>
+    <section class="result" id="result" tabindex="-1" aria-label="Kết quả" hidden></section>
+    <p class="sr" id="announcement" role="status"></p>
+  </main>
+  <script id="review-data" type="application/json">[{"id":"quiz","label":"Trắc nghiệm","heading":"Trắc nghiệm có trong đề thi","intro":"Chọn đáp án để xem đúng hoặc sai ngay. Nút Trộn đề đổi thứ tự câu và lựa chọn trong bộ đang mở.","groups":[{"id":"nov21","title":"Bộ trắc nghiệm 21/11","date":"21/11","type":"choice","questions":[{"number":5,"prompt":"The letter _____ to me 5 days ago, but I don’t know who sent it to me.","options":["is sent","was sent","is sold","was sold"],"correct":1,"note":"Five days ago → quá khứ đơn bị động, was + V3.","provisional":false},{"number":6,"prompt":"The email from John _____ to her every weekend, but she never replies.","options":["is sent","was sent","is sold","was sold"],"correct":0,"note":"Every weekend → hiện tại đơn bị động, is + V3.","provisional":false},{"number":7,"prompt":"Food _____ at the convenience store 24 hours a day, 7 days a week.","options":["is sent","was sent","is sold","was sold"],"correct":2,"note":"Food là danh từ không đếm được. Is sold = được bán.","provisional":false},{"number":8,"prompt":"My house _____ to a rich man in the town.","options":["is sent","was sent","is sold","was sold"],"correct":3,"note":"Was sold = đã được bán.","provisional":false},{"number":9,"prompt":"He called me _____ he arrived New York. He did it as he had promised!","options":["when","as soon as","before","on"],"correct":1,"note":"As soon as = ngay khi. Khi viết đầy đủ, dùng arrived in New York.","provisional":false},{"number":11,"prompt":"_____ hearing the news of his mother’s death, he was very sad.","options":["When","As soon as","Before","On"],"correct":3,"note":"On + V-ing = khi hoặc ngay khi. D là đáp án in đậm trong ảnh.","provisional":false},{"number":12,"prompt":"_____ he cooks, he washes his hand carefully.","options":["When","As soon as","Before","On"],"correct":2,"note":"Rửa tay trước khi nấu → before. Cách nói quen thuộc là washes his hands.","provisional":false},{"number":13,"prompt":"The chef decorated the dish with spring onion _____ he completed it.","options":["when","as soon as","before","after"],"correct":3,"note":"After = sau khi. D là đáp án trong ảnh.","provisional":false},{"number":14,"prompt":"_____ they are melted, add some salt and green paper.","options":["Once","As soon as","Before","On"],"correct":0,"note":"Once = khi đã. B cũng dùng được, nhưng ảnh chọn A. Trong ngữ cảnh nấu ăn, green paper là lỗi viết của green pepper.","provisional":false},{"number":20,"prompt":"He gets stomachache so his doctor advised him not to eat _____ food and drinks.","options":["bland","salty","sour","spicy"],"correct":2,"note":"Sour food and drinks = đồ ăn và thức uống có vị chua.","provisional":false},{"number":21,"prompt":"Thai food is so hot and _____, but it’s good and delicious.","options":["bland","salty","sour","spicy"],"correct":3,"note":"Hot and spicy = cay nồng.","provisional":false},{"number":22,"prompt":"This dish is bad and _____, and it isn’t worth the price!","options":["bland","salty","sour","spicy"],"correct":0,"note":"Bland = nhạt nhẽo, ít hương vị.","provisional":false},{"number":23,"prompt":"He is _____! He makes me comfortable when talking with him.","options":["sweet","salty","bitter","spicy"],"correct":0,"note":"Sweet khi chỉ người = dễ mến, tử tế.","provisional":false},{"number":24,"prompt":"This beef is too _____ for me to eat. I have lost 10 teeth, you know!","options":["chewy","creamy","juicy","sticky"],"correct":0,"note":"Chewy = dai, phải nhai nhiều.","provisional":false},{"number":25,"prompt":"This kind of _____ rice is used to make our traditional cake.","options":["chewy","creamy","juicy","sticky"],"correct":3,"note":"Sticky rice = gạo nếp.","provisional":false},{"number":26,"prompt":"These cookies are _____ that meets many people’s taste.","options":["chewy","clumsy","juicy","crunchy"],"correct":3,"note":"Ảnh chọn crunchy = giòn. Câu tự nhiên hơn là These cookies have a crunchy texture that many people enjoy.","provisional":false},{"number":38,"prompt":"I look forward to _____ your reply email.","options":["received","receive","receiving","receives"],"correct":2,"note":"Look forward to + V-ing. To là giới từ.","provisional":false},{"number":39,"prompt":"They had _____ the email before we came yesterday.","options":["received","receive","receiving","receives"],"correct":0,"note":"Had + V3 → had received.","provisional":false},{"number":40,"prompt":"I was really excited when I _____ his gift last weekend.","options":["received","receive","receiving","receives"],"correct":0,"note":"Last weekend → quá khứ đơn, received.","provisional":false},{"number":41,"prompt":"My duties include _____ supplies from facility department.","options":["received","receive","receiving","receives"],"correct":2,"note":"Include + V-ing khi liệt kê một hoạt động.","provisional":false},{"number":42,"prompt":"He objected to _____ cargo from TNT company.","options":["received","receive","receiving","receives"],"correct":2,"note":"Object to + V-ing = phản đối việc gì.","provisional":false},{"number":43,"prompt":"I have _____ money in the bank now.","options":["few","lots of","much","many"],"correct":1,"note":"Lots of money dùng tự nhiên trong câu khẳng định.","provisional":false},{"number":44,"prompt":"She doesn’t earn _____ money in that company.","options":["few","lots of","much","many"],"correct":2,"note":"Much đi với danh từ không đếm được. Ảnh chọn C trong câu phủ định này.","provisional":false},{"number":45,"prompt":"We have _____ coffee in the jar. We need to buy some.","options":["few","lots of","much","little"],"correct":3,"note":"Little + danh từ không đếm được = quá ít, ở đây cần mua thêm.","provisional":false},{"number":46,"prompt":"I have _____ friends so I feel lonely.","options":["few","lots of","much","many"],"correct":0,"note":"Few + danh từ số nhiều = có rất ít, dẫn đến cảm giác cô đơn.","provisional":false},{"number":47,"prompt":"How _____ people are there in the meeting?","options":["few","long","much","many"],"correct":3,"note":"How many + danh từ đếm được số nhiều.","provisional":false},{"number":48,"prompt":"_____ wild animals they caught yesterday were enough to open a mini-zoo in the city.","options":["Most of","Most","Almost","All"],"correct":0,"note":"Ảnh cuối chọn A. Câu gốc thiếu the. Mẫu chuẩn là Most of the wild animals they caught yesterday…","provisional":false},{"number":49,"prompt":"_____ every man like to talk about sports and work.","options":["Most of","Most","Almost","Each"],"correct":2,"note":"Almost every = gần như mọi. Khi viết đầy đủ, every man đi với likes.","provisional":false},{"number":50,"prompt":"Why did _____ all staff attend the meeting yesterday?","options":["most of","most","almost","each"],"correct":2,"note":"Almost all = gần như tất cả.","provisional":false}]},{"id":"dec05","title":"Bộ trắc nghiệm 05/12","date":"05/12","type":"choice","questions":[{"number":3,"prompt":"My father _____ at the present time because he is very tired.","options":["sleeps","is sleeping","slept","sleep"],"correct":1,"note":"At the present time → hiện tại tiếp diễn.","provisional":false},{"number":10,"prompt":"Hurry up! She _____ for you at the moment.","options":["wait","waits","waited","is waiting"],"correct":3,"note":"At the moment → is waiting.","provisional":false},{"number":13,"prompt":"What do you do when you _____ scared?","options":["feel","feels","are feeling scared","feeling"],"correct":0,"note":"When you feel scared = khi bạn thấy sợ.","provisional":false},{"number":14,"prompt":"It’s essential that she _____ them the report.","options":["sent","has sent","sends","send"],"correct":3,"note":"It’s essential that + S + V nguyên mẫu.","provisional":false},{"number":19,"prompt":"I can’t _____ feeling worried about my little son.","options":["stand","help","admit","avoid"],"correct":1,"note":"Can’t help + V-ing = không thể không làm.","provisional":false},{"number":26,"prompt":"I _____ a medal after winning the game last month.","options":["gave","given","was given","give"],"correct":2,"note":"Last month → quá khứ đơn. Người nói được trao huy chương → was given.","provisional":false},{"number":27,"prompt":"I _____ for you since 7 a.m.","options":["has waited","has been waiting","waited","have been waiting"],"correct":3,"note":"Since 7 a.m. → have been waiting, nhấn mạnh việc chờ từ 7 giờ đến nay.","provisional":false},{"number":30,"prompt":"I _____ in Sony for 5 years. Now I’m working as a HR manager of Samsung.","options":["worked","have worked","was working","have been working"],"correct":0,"note":"Thời gian làm ở Sony đã kết thúc → worked.","provisional":false},{"number":31,"prompt":"He _____ early because of his good performance at work.","options":["were promoted","was promoted","promoted","was being promoted"],"correct":1,"note":"Was promoted = được thăng chức.","provisional":false},{"number":32,"prompt":"It’s so wonderful _____ from you, Peter!","options":["hearing","heard","to hear","hear"],"correct":2,"note":"It’s wonderful + to V.","provisional":false},{"number":33,"prompt":"I promised _____ you my report tonight, but I couldn’t.","options":["sending","send","to send","sent"],"correct":2,"note":"Promise + to V.","provisional":false},{"number":34,"prompt":"They _____ news on TV at 6 PM yesterday.","options":["was watching","were watching","watched","have watched"],"correct":1,"note":"Were watching nếu việc xem đang diễn ra lúc 6 giờ. Watched cũng có thể dùng để kể sự việc tại mốc đó.","provisional":true},{"number":35,"prompt":"I _____ that fantastic film 3 times.","options":["was watching","were watching","watched","have watched"],"correct":3,"note":"Have watched nói về số lần xem tính đến hiện tại. Watched cũng dùng được khi kể về một giai đoạn đã kết thúc.","provisional":true},{"number":37,"prompt":"I went to Thailand to meet my _____ partners last week.","options":["health","business","travel","World"],"correct":1,"note":"Business partners = đối tác kinh doanh.","provisional":true},{"number":38,"prompt":"Mari is a _____ agent in a big tourist company in this city.","options":["health","business","travel","World"],"correct":2,"note":"Travel agent = nhân viên đại lý du lịch.","provisional":true},{"number":39,"prompt":"He let me _____ rooms for the delegate by myself.","options":["booking","to book","book","booked"],"correct":2,"note":"Let + người + V nguyên mẫu.","provisional":false},{"number":40,"prompt":"He _____ always _____ me for money, but he never returns.","options":["— / ask","— / asks","— / asking","is / asking"],"correct":3,"note":"Is always asking diễn tả lời phàn nàn về việc lặp lại.","provisional":false},{"number":41,"prompt":"Smoking is dangerous for your _____, man!","options":["health","business","travel","World"],"correct":0,"note":"Your health = sức khỏe của bạn.","provisional":false},{"number":42,"prompt":"_____ trade is in crisis now due to Covid-19.","options":["health","business","travel","World"],"correct":3,"note":"World trade = thương mại thế giới.","provisional":false},{"number":43,"prompt":"You have to observe the law and regulations of the _____ country when you travel there!","options":["entertainment","lifestyle","weather","local"],"correct":3,"note":"Local country trong đề chỉ nước sở tại.","provisional":false},{"number":44,"prompt":"Men love to talk about work and _____ like football in the UK.","options":["entertainment","lifestyle","weather","sports"],"correct":3,"note":"Sports like football = các môn thể thao như bóng đá.","provisional":false},{"number":45,"prompt":"Watching films and drama is a kind of _____.","options":["entertainment","lifestyle","weather","sports"],"correct":0,"note":"A kind of entertainment = một hình thức giải trí.","provisional":false},{"number":46,"prompt":"I never watch _____ forecast because they almost predict wrong!","options":["entertainment","lifestyle","weather","sports"],"correct":2,"note":"Weather forecast = dự báo thời tiết.","provisional":false},{"number":47,"prompt":"SOS is a sign to ask for a/an _____.","options":["attack","rescue","threaten","crash"],"correct":1,"note":"Rescue = sự cứu hộ.","provisional":false},{"number":48,"prompt":"The USA has declared a threat to _____ China in some months more.","options":["attack","rescue","threaten","crash"],"correct":0,"note":"A threat to attack = lời đe dọa tấn công.","provisional":false},{"number":49,"prompt":"You shouldn’t _____ me! I’m not scared of you!","options":["attack","rescue","threaten","crash"],"correct":2,"note":"Threaten someone = đe dọa ai.","provisional":false},{"number":50,"prompt":"There was a terrible _____ between two planes. 235 passengers and crews died as the news leased last night.","options":["attack","rescue","threaten","crash"],"correct":3,"note":"Crash ở đây là vụ tai nạn hoặc va chạm máy bay.","provisional":false}]},{"id":"task2","title":"Task 2 · Tense Comparison · 12/12","date":"12/12","type":"choice","questions":[{"number":3,"prompt":"It’s suggested this report _____ to the CEO soon.","options":["send","sending","to send","be sent"],"correct":3,"note":"It’s suggested (that) + chủ ngữ + V nguyên mẫu. Bị động → be sent.","provisional":false},{"number":7,"prompt":"She is _____ in cooking and travelling.","options":["bored","boring","interested","interesting"],"correct":2,"note":"Be interested in + danh từ/V-ing.","provisional":false},{"number":15,"prompt":"He _____ to send me the report about that accident.","options":["refused","let","made"],"correct":0,"note":"Refuse + to V. Phương án D đã được bỏ theo cách hiểu ghi chú «bỏ chữ D».","provisional":false},{"number":18,"prompt":"He _____ stealing company money at the court.","options":["refused","let","made","denied"],"correct":3,"note":"Deny + V-ing → denied stealing.","provisional":false},{"number":20,"prompt":"She can’t _____ her husband any longer. He’s too rude to her.","options":["stand","help","admit","avoid"],"correct":0,"note":"Can’t stand + người/danh từ/V-ing = không chịu nổi.","provisional":false},{"number":24,"prompt":"She turned down _____ washing-up last night.","options":["do","to do","doing","did"],"correct":2,"note":"Ảnh chọn doing. Cách diễn đạt tự nhiên là She refused to do the washing-up.","provisional":false},{"number":25,"prompt":"He advises me _____ homework after school.","options":["do","to do","doing","did"],"correct":1,"note":"Advise + người + to V.","provisional":false}]},{"id":"unit2","title":"Unit 2 · Communicating · 12/12","date":"12/12","type":"choice","questions":[{"number":30,"prompt":"What should we _____ when we get problems in life.","options":["do","does","doing","to do"],"correct":0,"note":"Should + V nguyên mẫu.","provisional":false},{"number":31,"prompt":"We should keep a vocabulary _____ when we study new words in English.","options":["agenda","note","letter","subtitle"],"correct":1,"note":"Vocabulary note = ghi chú từ vựng.","provisional":false},{"number":32,"prompt":"We should put a colon after the greeting when writing business _____.","options":["agenda","note","letter","subtitle"],"correct":2,"note":"Business letter = thư thương mại. Khi viết câu đầy đủ, dùng a business letter hoặc business letters.","provisional":false},{"number":33,"prompt":"I’d like you set a/an _____ for the meeting tomorrow meeting.","options":["agenda","note","letter","subtitle"],"correct":0,"note":"Set an agenda = lập chương trình họp.","provisional":false},{"number":34,"prompt":"I don’t like to watch films with _____.","options":["agenda","note","letter","subtitle"],"correct":3,"note":"Subtitle = phụ đề. Trong ngữ cảnh phim, with subtitles là cách nói tự nhiên.","provisional":false},{"number":35,"prompt":"One of the best ways to remember new words is using _____.","options":["flash cards","native speaker","online","video clips"],"correct":0,"note":"Flash cards = thẻ học từ.","provisional":false},{"number":36,"prompt":"We should watch _____ in English to improve listening skills.","options":["flash cards","native speaker","online","video clips"],"correct":3,"note":"Video clips = các đoạn video.","provisional":false},{"number":37,"prompt":"They have just open a business _____.","options":["flash cards","native speaker","online","video clips"],"correct":2,"note":"Online = trực tuyến. Khi viết đầy đủ, dùng have just opened.","provisional":false},{"number":38,"prompt":"Finding chances to speak to a _____ is the good way to improve your communication skills.","options":["flash cards","native speaker","online","video clips"],"correct":1,"note":"Native speaker = người bản ngữ.","provisional":false},{"number":39,"prompt":"What have you been doing recently to _____ your English?","options":["improve","reduce","contribute","cut"],"correct":0,"note":"Improve your English = cải thiện tiếng Anh.","provisional":false},{"number":40,"prompt":"You need to _____ your time and efforts more to the company if you want to be promoted.","options":["improve","reduce","contribute","cut"],"correct":2,"note":"Contribute time and effort to … = đóng góp thời gian và công sức cho …","provisional":false},{"number":41,"prompt":"The government needs to _____ off the budget for expensive state cars.","options":["improve","reduce","contribute","cut"],"correct":3,"note":"Ảnh chọn cut. Cụm tự nhiên để nói cắt giảm là cut the budget.","provisional":false},{"number":42,"prompt":"Can you _____ a little bit for this laptop?","options":["improve","reduce","contribute","cut"],"correct":1,"note":"Ảnh chọn reduce. Khi tự viết, có thể dùng Could you reduce the price of this laptop a little?","provisional":false},{"number":43,"prompt":"We have been starting _____ with native speakers to improve speaking skills.","options":["mirror","conversations","flash cards","interpersonal careers"],"correct":1,"note":"Start conversations = bắt đầu các cuộc trò chuyện.","provisional":false},{"number":44,"prompt":"You can practice speaking English in front of the _____ everyday!","options":["mirror","conversations","flash cards","interpersonal careers"],"correct":0,"note":"In front of the mirror = trước gương. Every day viết tách khi chỉ tần suất.","provisional":false},{"number":45,"prompt":"Can you give me some _____ to improve my English skills?","options":["talks","tips","contributions","hit"],"correct":1,"note":"Give me some tips = cho tôi một vài mẹo. Dòng đáp án bị cắt trong ảnh.","provisional":true},{"number":46,"prompt":"Mr. Peter Smith won the prize “The leader of the Year” because of his great _____ to the country.","options":["talks","tips","contributions","hit"],"correct":2,"note":"Contributions to the country = những đóng góp cho đất nước.","provisional":false},{"number":47,"prompt":"His MV became a big _____ in KPOP last year.","options":["talks","tips","contributions","hit"],"correct":3,"note":"A big hit = một tác phẩm rất được ưa chuộng.","provisional":false},{"number":48,"prompt":"Which one is not a subject of English major?","options":["Academic listening","Reading for business","Advanced speaking","Algebra"],"correct":3,"note":"Algebra = đại số.","provisional":false},{"number":49,"prompt":"If you want to take part in IELTS examination, you have to study _____.","options":["Academic Listening","Reading for business","Advanced Math","Algebra"],"correct":0,"note":"Trong các lựa chọn của đề, Academic Listening là nội dung phù hợp.","provisional":false},{"number":50,"prompt":"If you want to pass the test, you have to _____ all entertainment now.","options":["set up","set aside","set","stick"],"correct":1,"note":"Set aside = gác sang một bên.","provisional":false}]}]},{"id":"vocab","label":"Từ vựng","heading":"Từ vựng Unit 5 có thi","intro":"Chọn nhóm Cities để làm 4 câu tính từ ghép hoặc Travel talk để tự nhập 10 từ du lịch.","groups":[{"id":"cities","title":"Cities · Unit 5, trang 44","date":"28/11","type":"choice","questions":[{"number":1,"prompt":"Everyone knows New York City. It’s a _____ city with many interesting places to visit.","options":["world-famous","slow-paced","high-tech","well-planned"],"correct":0,"note":"Everyone knows → world-famous = nổi tiếng khắp thế giới.","provisional":false},{"number":2,"prompt":"Bangalore is a very _____ place. It’s the center of India’s computer industry.","options":["open-minded","high-tech","fun-loving","culturally diverse"],"correct":1,"note":"Computer industry → high-tech = công nghệ cao.","provisional":false},{"number":6,"prompt":"Singapore’s people are _____. Many continue their studies after they finish high school.","options":["densely populated","slow-paced","highly educated","world-famous"],"correct":2,"note":"Continue their studies → highly educated = có trình độ học vấn cao.","provisional":false},{"number":9,"prompt":"London is an extremely _____ city. You can find people from all over the world there.","options":["high-tech","open-minded","well-planned","culturally diverse"],"correct":3,"note":"People from all over the world → culturally diverse = đa dạng văn hóa.","provisional":false}],"description":"Đúng 4 câu đã đánh dấu ở trang 44. Các lựa chọn được tạo từ ngân hàng từ trong bài."},{"id":"travel","title":"Travel talk · Unit 5, trang 48","date":"28/11","type":"text","description":"Nhập một từ tiếng Anh cho mỗi tình huống. Các gợi ý dựa trên Luke’s Travel Blog.","questions":[{"number":1,"prompt":"Trải nghiệm tốt · Luke được nâng lên hạng nhất.","answers":["upgraded"]},{"number":2,"prompt":"Trải nghiệm tốt · Luke được cấp visa mới tại sân bay.","answers":["issued"]},{"number":3,"prompt":"Trải nghiệm tốt · Chỗ đặt phòng của Luke được bảo đảm.","answers":["guaranteed"]},{"number":4,"prompt":"Trải nghiệm tốt · Luke mua được vé bảo tàng giảm giá.","answers":["discounted"]},{"number":5,"prompt":"Trải nghiệm xấu · Chuyến bay bị trễ.","answers":["delayed"]},{"number":6,"prompt":"Trải nghiệm xấu · Visa cũ đã hết hạn.","answers":["expired"]},{"number":7,"prompt":"Trải nghiệm xấu · Khách sạn nhận đặt phòng vượt số phòng có sẵn.","answers":["overbooked"]},{"number":8,"prompt":"Trải nghiệm xấu · Bảo tàng đông kín người.","answers":["packed"]},{"number":9,"prompt":"Trải nghiệm xấu · Nhà hàng được đánh giá cao hơn chất lượng thực tế.","answers":["overrated"]},{"number":10,"prompt":"Trải nghiệm xấu · Nhà hàng có giá quá cao.","answers":["overpriced"]}]}]},{"id":"read","label":"Đọc hiểu","heading":"Đọc hiểu có trong đề thi","intro":"Nhập câu trả lời rồi nhấn Kiểm tra hoặc Enter. Bấm Xem tóm tắt bài đọc nếu cần nhớ lại đoạn văn.","groups":[{"id":"reading","title":"Luke’s Travel Blog · 5 câu đọc hiểu","date":"28/11","type":"text","description":"Trả lời ngắn hoặc viết câu đầy đủ. Bài chấp nhận các mẫu tương đương đã liệt kê.","passage":["Sunday, August 25th","My trip’s been full of surprises so far. First, my flight here was delayed. I took the next one, and I was upgraded to first class! Then I discovered that my visa was expired, but I was issued one at the airport on arrival. Good thing! But they lost my luggage.","When I went to my two-star hotel, I found out it was overbooked. But I had a reservation, and it was guaranteed. So they put me in a four-star hotel for the same price.","I read that the museums here are always packed and the restaurants are overrated and overpriced. But I went to a museum early this morning, and there were only a few people there. I even got a discounted ticket! After that, I went to a famous restaurant for lunch. It was priced right, and it was the best meal I’ve ever had."],"questions":[{"number":1,"prompt":"Why did Luke have to take the next flight?","answers":["Because his flight was delayed.","His flight was delayed.","Because his first flight was delayed.","His first flight was delayed.","Because the flight was delayed.","The flight was delayed."]},{"number":2,"prompt":"When and where was he given his new visa?","answers":["On arrival at the airport.","When he arrived at the airport.","At the airport when he arrived.","At the airport on arrival.","At the airport upon arrival.","Upon arrival at the airport.","He was issued a new visa at the airport when he arrived.","He was given his new visa at the airport on arrival.","He was given a new visa at the airport when he arrived.","He was given his new visa on arrival at the airport."]},{"number":3,"prompt":"Did he have to pay more money to stay at a four-star hotel?","answers":["No, he didn’t.","No.","No, he did not have to pay more.","No, he stayed there for the same price.","No, he didn’t. He stayed there for the same price.","No, he paid the same price."]},{"number":4,"prompt":"Are the museums here always crowded and restaurants too expensive?","answers":["Yes.","Yes, they are."],"note":"Slide đáp án mới nhất ghi Yes. Luke nói đây là điều anh đã đọc. Trải nghiệm riêng của anh hôm đó là bảo tàng vắng và bữa trưa có giá hợp lý."},{"number":5,"prompt":"What did he think about his lunch?","answers":["He thought it was the best meal he had ever had.","It was the best meal he had ever had.","It was the best meal I’ve ever had.","He thought his lunch was the best meal he had ever had.","It was the best meal he had ever eaten.","The best meal he had ever had."],"provisional":true,"note":"Dựa vào câu cuối bài đọc. Ảnh đáp án để trống câu 5."}]}]},{"id":"rewrite","label":"Viết lại câu","heading":"Viết lại câu theo cấu trúc đã học","intro":"Nhập câu rồi nhấn Enter hoặc Kiểm tra. Hệ thống chấp nhận các cách viết đã cài và bỏ qua hoa thường, dấu câu, khoảng trắng.","groups":[{"id":"relative","title":"Mệnh đề quan hệ · 4 câu có thi","date":"28/11","description":"Dùng who/that cho người, which/that cho vật và whose + danh từ để chỉ sở hữu.","type":"text","extra":false,"questions":[{"number":1,"prompt":"Nối câu. I like the man. He has blond hair.","answers":["I like the man who has blond hair.","I like the man that has blond hair.","I like the man who has blonde hair.","I like the man that has blonde hair."],"note":"Who hoặc that thay cho he và làm chủ ngữ của has."},{"number":2,"prompt":"Nối câu. The girl is a singer. She is wearing a long dress.","answers":["The girl who is wearing a long dress is a singer.","The girl that is wearing a long dress is a singer."],"note":"Đặt mệnh đề quan hệ ngay sau the girl."},{"number":3,"prompt":"Nối câu với whose. The girl is the group leader. Her hair is long and blond.","answers":["The girl whose hair is long and blond is the group leader.","The girl whose hair is long and blonde is the group leader."],"note":"Giữ the girl và is theo câu gốc. Her hair → whose hair."},{"number":4,"prompt":"Nối câu. “Đất nước” is the song. Mr. Phạm Minh Tuấn wrote it.","answers":["“Đất nước” is the song which Mr. Phạm Minh Tuấn wrote.","“Đất nước” is the song that Mr. Phạm Minh Tuấn wrote.","“Đất nước” is the song Mr. Phạm Minh Tuấn wrote."],"note":"Có thể lược which/that vì đại từ quan hệ làm tân ngữ."}]},{"id":"reported","title":"Câu tường thuật · các mẫu đã ôn","date":"28/11","description":"Giữ đúng người nói và người nghe. Nhớ suggest/deny + V-ing, còn ask/advise/invite/remind + người + to V.","type":"text","extra":false,"questions":[{"number":1,"prompt":"Dùng ask. “Could you please ring me back in half an hour?” said the secretary.","answers":["The secretary asked me to ring her back in half an hour.","The secretary asked me to ring her back half an hour later.","The secretary asked me to call her back in half an hour.","The secretary asked me to call her back half an hour later."],"note":"Ask + người + to V. Me trong lời của thư ký đổi thành her."},{"number":2,"prompt":"Dùng advise. The instructor said to Mr. Bakers, “You should take the driving test again.”","answers":["The instructor advised Mr. Bakers to take the driving test again.","He advised Mr. Bakers to take the driving test again.","He advised him to take the driving test again.","The instructor advised him to take the driving test again.","The instructor advised Mr. Bakers to retake the driving test."],"note":"Ghi người nhận lời khuyên sau advised."},{"number":3,"prompt":"Dùng invite. Ann said to Tom, “Would you like to come to my party on Sunday?”","answers":["Ann invited Tom to come to her party on Sunday.","Ann invited Tom to her party on Sunday.","Ann invited him to come to her party on Sunday.","Ann invited him to her party on Sunday."],"note":"My party đổi thành her party."},{"number":4,"prompt":"Dùng suggest. He said, “Let’s leave the case at the station.”","answers":["He suggested leaving the case at the station.","He suggested that we leave the case at the station.","He suggested that we should leave the case at the station."],"note":"Suggest + V-ing hoặc suggest that + mệnh đề."},{"number":5,"prompt":"Dùng remind. He said to me, “Remember to take your passport with you.”","answers":["He reminded me to take my passport with me.","He reminded me to take my passport.","He reminded me to bring my passport with me.","He reminded me to bring my passport."],"note":"Remind + người + to V."},{"number":6,"prompt":"Dùng refuse. My brother said to me, “I’m sorry, I can’t help you now.”","answers":["My brother refused to help me immediately.","My brother refused to help me then.","My brother refused to help me right then.","My brother refused to help me at that moment.","My brother refused to help me at the time.","My brother refused to help me."],"note":"Refuse + to V. Now có thể đổi thành then khi tường thuật."},{"number":7,"prompt":"Dùng promise. The Prime Minister said, “We won’t break our promises to the people who voted for us.”","answers":["The Prime Minister promised not to break the promises made to voters.","The Prime Minister promised not to break their promises to the people who voted for them.","The Prime Minister promised not to break their promises to the people who had voted for them.","The Prime Minister promised not to break their promises to voters.","The Prime Minister promised to keep their promises to the people who voted for them."],"note":"Lời hứa phủ định dùng promise + not to V. Cụm tự nhiên là break a promise."},{"number":8,"prompt":"Dùng apologize. Tom said to Mary, “I’m sorry I was late.”","answers":["Tom apologized to Mary for being late.","Tom apologised to Mary for being late.","Tom apologized to Mary for his being late.","Tom apologised to Mary for his being late."],"note":"Apologize to + người + for + V-ing."},{"number":9,"prompt":"Dùng deny. Tom said to Mary, “I didn’t copy John’s work.”","answers":["Tom denied copying John’s work.","Tom denied having copied John’s work."],"note":"Bạn đánh dấu câu này chắc chắn có thi. Deny + V-ing."},{"number":10,"prompt":"Dùng accuse. Tom said to Mary, “You lied to me.”","answers":["Tom accused Mary of lying to him.","Tom accused her of lying to him.","Tom accused Mary of having lied to him."],"note":"Accuse + người + of + V-ing. Lie → lying."}]},{"id":"superlatives","title":"So sánh nhất · 2 câu có thi","date":"28/11","description":"Dùng the most/the least + tính từ dài. Hai câu này dựa trên slide Exercise 1–3.","type":"text","extra":false,"questions":[{"number":3,"prompt":"Viết đầy đủ với the most. Exercise 3 / difficult / of the three.","answers":["Exercise 3 is the most difficult of the three.","Exercise 3 is the most difficult of all three.","Exercise 3 is the most difficult of all the three.","Exercise three is the most difficult of the three."],"note":"The most difficult = khó nhất."},{"number":1,"prompt":"Viết đầy đủ với the least. Exercise 1 / difficult / of the three.","answers":["Exercise 1 is the least difficult of the three.","Exercise 1 is the least difficult of all three.","Exercise 1 is the least difficult of all the three.","Exercise one is the least difficult of the three."],"note":"The least difficult = ít khó nhất, tức dễ nhất."}]}]},{"id":"practice","label":"Viết theo mẫu","heading":"Tự luyện thêm theo mẫu ngữ pháp","intro":"Viết đủ câu theo gợi ý rồi kiểm tra. Khi câu chưa khớp, xem mẫu, sửa câu và thử lại.","groups":[{"id":"practice-verb","title":"Cấu trúc động từ · viết theo từ gợi ý","date":"28/11","description":"Dùng đúng chủ ngữ đã cho. Các cấu trúc trong đây đều lấy từ phần ngữ pháp bạn đánh dấu.","type":"text","extra":true,"questions":[{"number":1,"prompt":"Hiện tại đơn với LET. My father / let / me / go out / on Sundays.","answers":["My father lets me go out on Sundays."],"note":"Let + người + V nguyên mẫu."},{"number":2,"prompt":"Quá khứ đơn với GET. Tom / get / the driver / take him home.","answers":["Tom got the driver to take him home."],"note":"Get + người + to V."},{"number":3,"prompt":"Dùng will và HAVE. I / have / the tailor / make some clothes for me.","answers":["I’ll have the tailor make some clothes for me."],"note":"Have + người + V nguyên mẫu."},{"number":4,"prompt":"Quá khứ đơn với HAVE A PROBLEM WITH. I / a problem / my passport / on my tour.","answers":["I had a problem with my passport on my tour.","On my tour, I had a problem with my passport."],"note":"Have a problem with + danh từ."},{"number":5,"prompt":"Viết lời nhờ với CAN. You / help / me / the housework.","answers":["Can you help me with the housework?","Can you please help me with the housework?","Can you help me with the housework, please?"],"note":"Help + người + with + danh từ."},{"number":6,"prompt":"Hiện tại đơn với HELP. She / help / me / carry the bags.","answers":["She helps me carry the bags.","She helps me to carry the bags."],"note":"Help dùng được với V hoặc to V."},{"number":7,"prompt":"Dùng MAKE ở quá khứ. The teacher / make / us / rewrite the report.","answers":["The teacher made us rewrite the report."],"note":"Make + người + V nguyên mẫu ở thể chủ động."},{"number":8,"prompt":"Dùng MAKE ở bị động quá khứ. We / make / rewrite the report / by the teacher.","answers":["We were made to rewrite the report by the teacher."],"note":"Be made + to V ở thể bị động."},{"number":9,"prompt":"Dùng ENCOURAGE ở quá khứ. She / encourage / me / speak English.","answers":["She encouraged me to speak English."],"note":"Encourage + người + to V."},{"number":10,"prompt":"Viết lời khuyên với RECOMMEND + V-ing. I / recommend / take the bus.","answers":["I recommend taking the bus."],"note":"Recommend + V-ing là mẫu thông dụng."},{"number":11,"prompt":"Dùng IT’S ESSENTIAL THAT ở hiện tại. She / send / the report today.","answers":["It’s essential that she send the report today.","It is essential that she should send the report today."],"note":"Sau essential that dùng send trong mẫu giả định. Should send cũng dùng được trong cách diễn đạt này."},{"number":12,"prompt":"Viết câu ở hiện tại hoàn thành tiếp diễn. We / wait / since 7 a.m.","answers":["We have been waiting since 7 a.m.","We’ve been waiting since 7 am.","We have been waiting since seven a.m."],"note":"Have/has been + V-ing + since + mốc thời gian."}],"reference":[{"pattern":"1. Let + người + V","meaning":"Cho phép ai làm gì","examples":["My father lets me go out on Sundays.","He didn’t let me smoke."]},{"pattern":"2. Get + người + to V","meaning":"Nhờ hoặc thuyết phục ai làm gì","examples":["My boss got the barber to cut his hair.","Tom got the driver to take him home."]},{"pattern":"3. Have + người + V","meaning":"Nhờ hoặc giao cho ai làm gì","examples":["My father had the decorator decorate his house.","I’ll have the tailor make some clothes for me."]},{"pattern":"4. Have a problem with + danh từ","meaning":"Gặp vấn đề với điều gì","examples":["On my tour, I had a problem with my passport.","He had a problem with money in his business.","I had a problem with my motorbike this morning."]},{"pattern":"5. Help + người + with + danh từ","meaning":"Giúp ai làm hoặc xử lý việc gì","examples":["Can you help me with the housework?","He usually helps me with mathematics exercises.","Let’s help the poor with some money or work to do."]},{"pattern":"V nguyên mẫu và to V sau tân ngữ","meaning":"Have, let, make + người + V. Help dùng được với V hoặc to V.","examples":["She helped me carry the bags.","She helped me to carry the bags."]},{"pattern":"Nhóm dùng người + to V","meaning":"Get, ask, tell, advise, want, force, encourage, persuade và permit.","examples":["She told me to wait.","They encouraged me to study."]},{"pattern":"Recommend","meaning":"Ảnh xếp recommend vào nhóm to V. Khi tự đặt câu, hai mẫu thông dụng là recommend + V-ing và recommend that + S + V.","examples":["I recommend taking the bus.","I recommend that you take the bus."]}]},{"id":"practice-rewrite","title":"Viết lại câu · luyện thêm","date":"28/11","description":"Dùng động từ hoặc đại từ quan hệ được yêu cầu. Giữ đủ ý trong câu gốc.","type":"text","extra":true,"questions":[{"number":1,"prompt":"Dùng deny. Anna said, “I didn’t take the keys.”","answers":["Anna denied taking the keys.","Anna denied having taken the keys."],"note":"Deny + V-ing."},{"number":2,"prompt":"Dùng suggest. He said, “Shall we take the bus?”","answers":["He suggested taking the bus.","He suggested that we take the bus.","He suggested that we should take the bus."],"note":"Suggest + V-ing."},{"number":3,"prompt":"Dùng accuse. Mai said to Nam, “You took my pen.”","answers":["Mai accused Nam of taking her pen.","Mai accused Nam of having taken her pen."],"note":"Accuse + người + of + V-ing. My pen đổi thành her pen."},{"number":4,"prompt":"Dùng remind. Lan said to me, “Don’t forget to close the door.”","answers":["Lan reminded me to close the door."],"note":"Remind + người + to V."},{"number":5,"prompt":"Dùng promise. He said, “I won’t be late again.”","answers":["He promised not to be late again.","He promised never to be late again."],"note":"Promise + not to V."},{"number":6,"prompt":"Dùng apologize ở quá khứ. Anna said to me, “I’m sorry I interrupted you.”","answers":["Anna apologized to me for interrupting me.","Anna apologised to me for interrupting me.","Anna apologized to me for having interrupted me.","Anna apologised to me for having interrupted me."],"note":"Apologize to + người + for + V-ing."},{"number":7,"prompt":"Nối câu với whose. The boy is my cousin. His bike is blue.","answers":["The boy whose bike is blue is my cousin."],"note":"His bike → whose bike."},{"number":8,"prompt":"Nối câu. The cake was delicious. You made it.","answers":["The cake that you made was delicious.","The cake which you made was delicious.","The cake you made was delicious."],"note":"Which/that làm tân ngữ nên có thể lược."},{"number":9,"prompt":"Nối câu. I know the woman. She works at the airport.","answers":["I know the woman who works at the airport.","I know the woman that works at the airport."],"note":"Who/that làm chủ ngữ của works."},{"number":10,"prompt":"Dùng so sánh nhất. No other hotel in town is as expensive as this one.","answers":["This is the most expensive hotel in town.","This hotel is the most expensive in town.","This hotel is the most expensive hotel in town.","This is the most expensive hotel in the town."],"note":"The most + tính từ dài."},{"number":11,"prompt":"Dùng the least. Of the three bags, this one costs the least. Dùng tính từ expensive.","answers":["This bag is the least expensive of the three.","This one is the least expensive of the three.","Of the three bags, this one is the least expensive.","This is the least expensive of the three bags.","This is the least expensive bag of the three."],"note":"The least expensive = rẻ nhất."},{"number":12,"prompt":"Viết lại ở thể bị động. They gave me a medal last month.","answers":["I was given a medal last month.","I was given a medal by them last month.","Last month, I was given a medal.","A medal was given to me last month."],"note":"Quá khứ đơn bị động → was/were + V3."}]}]}]</script>
+  <script>
+    "use strict";
+    const get = id => document.getElementById(id);
+    const letters = "ABCD";
+    const sections = JSON.parse(get("review-data").textContent);
+    for (const section of sections) {
+      for (const group of section.groups) {
+        for (const item of group.questions) {
+          item.key = group.id + "-" + item.number;
+          item.group = group;
+          if (item.answers) item.accepted = new Set(item.answers.map(normalize));
+        }
+      }
+    }
+    const attempts = new Map();
+    const drafts = new Map();
+    const orderByView = new Map();
+    const choicesByQuestion = new Map();
+    const jumpButtons = new Map();
+    let section = sections[0];
+    let filter = "all";
+    let answerMode = false;
+    let resultOpen = false;
+    let current = [];
+
+    function normalize(value) {
+      return value.toLowerCase()
+        .normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d")
+        .replace(/[’‘]/g, "'")
+        .replace(/\b(\w+)n't\b/g, (_, word) => ({ ca: "can", wo: "will", sha: "shall" }[word] || word) + " not")
+        .replace(/\b(i|you|we|they)'ve\b/g, "$1 have")
+        .replace(/\b(you|we|they)'re\b/g, "$1 are")
+        .replace(/\b(i|you|he|she|it|we|they)'ll\b/g, "$1 will")
+        .replace(/\bi'm\b/g, "i am")
+        .replace(/\b(it|he|she|that|there|who)'s\b/g, "$1 is")
+        .replace(/\ba\s*\.\s*m\.?\b/g, "am")
+        .replace(/\bp\s*\.\s*m\.?\b/g, "pm")
+        .replace(/'/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    }
+
+    function make(tag, className = "", text = "") {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      return element;
+    }
+
+    function button(label, className = "control") {
+      const element = make("button", className, label);
+      element.type = "button";
+      return element;
+    }
+
+    function shuffled(array) {
+      const output = [...array];
+      for (let index = output.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [output[index], output[other]] = [output[other], output[index]];
+      }
+      if (output.length > 1 && output.every((value, index) => value === array[index])) {
+        [output[0], output[1]] = [output[1], output[0]];
+      }
+      return output;
+    }
+
+    function sourceGroups() {
+      return filter === "all" ? section.groups : section.groups.filter(group => group.id === filter);
+    }
+
+    function viewKey() {
+      return section.id + "/" + filter;
+    }
+
+    function scrollToCard(key) {
+      const card = get(key);
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "start" });
+    }
+
+    function changeSection(next) {
+      section = next;
+      filter = "all";
+      get("jump").open = false;
+      get("passage").open = false;
+      get("reference").open = false;
+      resetView();
+    }
+
+    function resetView() {
+      answerMode = false;
+      resultOpen = false;
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    const tabs = sections.map(item => {
+      const tab = button(item.label + " · " + item.groups.reduce((n, group) => n + group.questions.length, 0), "control tab");
+      tab.addEventListener("click", () => {
+        if (item !== section) changeSection(item);
+      });
+      get("tabs").append(tab);
+      return tab;
+    });
+
+    function updateProgress() {
+      let correct = 0;
+      const misses = [];
+      let done = 0;
+      for (const item of current) {
+        const attempt = attempts.get(item.key);
+        if (attempt) {
+          done++;
+          if (attempt.right) correct++;
+          else misses.push(item);
+        }
+        const shortcut = jumpButtons.get(item.key);
+        shortcut?.classList.toggle("checked", attempt?.right === true);
+        shortcut?.classList.toggle("missed", attempt?.right === false);
+      }
+      get("counter").textContent = "Đã chấm " + done + "/" + current.length +
+        " · Đúng " + correct + " · Xem lại " + misses.length;
+      const result = get("result");
+      result.hidden = !resultOpen;
+      if (!resultOpen) return;
+      result.replaceChildren(
+        make("h3", "", correct + "/" + current.length + " câu đúng"),
+        make("p", "", "Cần xem lại " + misses.length + " · Chưa chấm " + (current.length - done))
+      );
+      if (misses.length === 0) return;
+      const links = make("div", "result-links");
+      for (const item of misses) {
+        const link = button(item.group.title + " · Câu " + item.number);
+        link.addEventListener("click", () => scrollToCard(item.key));
+        links.append(link);
+      }
+      result.append(links);
+    }
+
+    function renderJump(groups) {
+      jumpButtons.clear();
+      const container = get("jump-list");
+      container.replaceChildren();
+      for (const group of groups) {
+        const block = make("div", "jump-group");
+        const links = make("div", "result-links");
+        for (const item of current.filter(question => question.group === group)) {
+          const link = button(String(item.number), "control jump-button");
+          link.setAttribute("aria-label", group.title + " · Câu " + item.number);
+          link.addEventListener("click", () => scrollToCard(item.key));
+          jumpButtons.set(item.key, link);
+          links.append(link);
+        }
+        block.append(make("p", "", group.title), links);
+        container.append(block);
+      }
+    }
+
+    function renderReference(groups) {
+      const blocks = groups.flatMap(group => group.reference || []);
+      get("reference").hidden = blocks.length === 0;
+      const grid = get("reference-grid");
+      grid.replaceChildren();
+      for (const block of blocks) {
+        const card = make("section", "reference-card");
+        const examples = make("ul");
+        examples.lang = "en";
+        for (const example of block.examples) examples.append(make("li", "", example));
+        card.append(make("h3", "", block.pattern), make("p", "", block.meaning), examples);
+        grid.append(card);
+      }
+    }
+
+    function createCard(item) {
+      const card = make("article", "card");
+      card.id = item.key;
+      card.tabIndex = -1;
+      const meta = make("div", "meta");
+      meta.append(make("span", "number", "Câu " + item.number), make("span", "", item.group.title));
+      const isReportedModel = item.group.id === "reported" && item.number !== 9;
+      if (item.group.extra) meta.append(make("span", "badge extra", "Bài luyện thêm"));
+      else meta.append(make("span", "badge", isReportedModel ? "Mẫu ngữ pháp ôn thi" : "Có trong đề thi"));
+      if (item.provisional) meta.append(make("span", "badge provisional", "Đáp án dự kiến"));
+      const prompt = make("h3", "prompt", item.prompt);
+      prompt.id = item.key + "-prompt";
+      if (item.group.type === "choice" || item.group.id === "reading") prompt.lang = "en";
+      card.setAttribute("aria-labelledby", prompt.id);
+      card.append(meta, prompt);
+      return card;
+    }
+
+    function feedbackParts(item) {
+      return {
+        message: make("p", "feedback"),
+        model: make("p", "model"),
+        explanation: make("p", "explanation", item.note)
+      };
+    }
+
+    function updateFeedback(parts, item, attempt, reveal, answer) {
+      parts.message.hidden = !attempt;
+      if (attempt) {
+        parts.message.textContent = attempt.right ? "✓ Đúng" :
+          item.group.type === "choice" ? "✗ Sai" : "Chưa khớp đáp án mẫu";
+      }
+      parts.message.classList.toggle("pass", attempt?.right === true);
+      parts.message.classList.toggle("fail", attempt?.right === false);
+      parts.model.hidden = !reveal;
+      if (reveal) {
+        const label = item.group.type === "text" ? "Mẫu chấp nhận" : "Đáp án";
+        parts.model.textContent = (item.provisional ? "Đáp án dự kiến" : label) + " · " + answer;
+      }
+      parts.explanation.hidden = !reveal || !item.note;
+    }
+
+    function report(item, message, model) {
+      get("announcement").textContent = "Câu " + item.number + ". " + message.textContent +
+        (model.hidden ? "" : ". " + model.textContent);
+      updateProgress();
+    }
+
+    function renderChoice(item) {
+      const card = createCard(item);
+      const parts = feedbackParts(item);
+      const box = make("div", "options");
+      const order = choicesByQuestion.get(item.key) || item.options.map((_, index) => index);
+      const options = order.map((originalIndex, position) => {
+        const option = button("", "option");
+        const label = make("span", "", item.options[originalIndex]);
+        label.lang = "en";
+        option.append(make("span", "letter", letters[position]), label);
+        option.addEventListener("click", () => {
+          if (answerMode || attempts.has(item.key)) return;
+          const right = originalIndex === item.correct;
+          attempts.set(item.key, { right, chosen: originalIndex });
+          sync();
+          report(item, parts.message, parts.model);
+        });
+        box.append(option);
+        return option;
+      });
+      function sync() {
+        const attempt = attempts.get(item.key);
+        const reveal = answerMode || Boolean(attempt);
+        const position = order.indexOf(item.correct);
+        options.forEach((option, index) => {
+          option.disabled = reveal;
+          option.classList.toggle("hit", reveal && index === position);
+          option.classList.toggle("miss", attempt?.chosen === order[index] && !attempt.right);
+        });
+        updateFeedback(parts, item, attempt, reveal, letters[position] + ". " + item.options[item.correct]);
+      }
+      card.append(box, parts.message, parts.model, parts.explanation);
+      sync();
+      return card;
+    }
+
+    function renderText(item) {
+      const card = createCard(item);
+      const parts = feedbackParts(item);
+      const form = make("form", "answer-form");
+      const input = make("input", "entry");
+      input.type = "text";
+      input.lang = "en";
+      input.setAttribute("aria-label", "Đáp án câu " + item.number);
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.placeholder = item.group.id === "travel" ? "Nhập một từ tiếng Anh" : "Nhập câu tiếng Anh";
+      input.value = drafts.get(item.key) || "";
+      const check = make("button", "control primary", "Kiểm tra");
+      check.type = "submit";
+      const hint = button("Xem mẫu");
+      let showing = answerMode;
+      form.append(input, check, hint);
+      function sync() {
+        const attempt = attempts.get(item.key);
+        const reveal = answerMode || showing;
+        updateFeedback(parts, item, attempt, reveal, item.answers[0]);
+        hint.textContent = showing ? "Ẩn mẫu" : "Xem mẫu";
+      }
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const value = normalize(input.value);
+        if (!value) {
+          parts.message.hidden = false;
+          parts.message.textContent = "Nhập đáp án trước khi kiểm tra.";
+          input.focus();
+          return;
+        }
+        const right = item.accepted.has(value);
+        attempts.set(item.key, { right });
+        showing = !right;
+        sync();
+        report(item, parts.message, parts.model);
+      });
+      input.addEventListener("input", () => {
+        drafts.set(item.key, input.value);
+        if (attempts.delete(item.key)) updateProgress();
+        sync();
+      });
+      hint.addEventListener("click", () => {
+        showing = !showing;
+        sync();
+      });
+      input.disabled = answerMode;
+      check.disabled = answerMode;
+      hint.hidden = answerMode;
+      card.append(form, parts.message, parts.model, parts.explanation);
+      sync();
+      return card;
+    }
+
+    function render() {
+      const groups = sourceGroups();
+      const view = viewKey();
+      current = orderByView.get(view) || groups.flatMap(group => group.questions);
+      tabs.forEach((tab, index) => tab.setAttribute("aria-pressed", String(sections[index] === section)));
+      get("heading").textContent = section.heading;
+      get("intro").textContent = section.intro;
+      const select = get("filter");
+      select.replaceChildren();
+      select.hidden = section.groups.length < 2;
+      for (const [id, label] of [["all", "Tất cả các bộ"], ...section.groups.map(group => [group.id, group.title])]) {
+        const option = make("option", "", label);
+        option.value = id;
+        select.append(option);
+      }
+      select.value = filter;
+      get("guide").replaceChildren(...groups.filter(group => group.description).map(group =>
+        make("p", "guide", group.description)
+      ));
+      const passage = groups.find(group => group.passage)?.passage;
+      get("passage").hidden = !passage;
+      get("passage-text").replaceChildren(...(passage || []).map(paragraph => make("p", "", paragraph)));
+      renderReference(groups);
+      get("review").setAttribute("aria-pressed", String(answerMode));
+      get("review").textContent = answerMode ? "Ẩn đáp án" : "Hiện đáp án";
+      get("cards").replaceChildren(...current.map(item => item.group.type === "choice" ? renderChoice(item) : renderText(item)));
+      renderJump(groups);
+      updateProgress();
+      updateHeader();
+    }
+
+    function updateHeader() {
+      const height = document.querySelector(".header").offsetHeight;
+      document.documentElement.style.setProperty("--header", height + "px");
+    }
+
+    get("filter").addEventListener("change", event => {
+      filter = event.target.value;
+      resetView();
+    });
+    get("shuffle").addEventListener("click", () => {
+      orderByView.set(viewKey(), shuffled(current));
+      for (const item of current.filter(question => question.options)) {
+        const order = choicesByQuestion.get(item.key) || item.options.map((_, index) => index);
+        choicesByQuestion.set(item.key, shuffled(order));
+      }
+      render();
+      window.scrollTo(0, 0);
+      get("announcement").textContent = "Đã trộn các câu trong phần này.";
+    });
+    get("reset").addEventListener("click", () => {
+      for (const item of current) {
+        attempts.delete(item.key);
+        drafts.delete(item.key);
+      }
+      resetView();
+      get("announcement").textContent = "Đã làm mới phần này.";
+    });
+    get("review").addEventListener("click", () => {
+      answerMode = !answerMode;
+      render();
+    });
+    get("score").addEventListener("click", () => {
+      resultOpen = true;
+      updateProgress();
+      const result = get("result");
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ block: "start" });
+    });
+    window.addEventListener("resize", updateHeader);
+    render();
+  </script>
+</body>
+</html>
